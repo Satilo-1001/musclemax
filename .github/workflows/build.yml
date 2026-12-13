@@ -26,7 +26,7 @@ jobs:
           KS: ${{ secrets.MUSCLEMAX_KEYSTORE }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/musclemax.keystore"
+            printf "%s" "$KS" | tr -d "[:space:]" | base64 -d > "$RUNNER_TEMP/musclemax.keystore" || { echo "::error::MUSCLEMAX_KEYSTORE is not the key text. Paste only the long line from the file."; exit 1; }
             echo "MM_KEYSTORE=$RUNNER_TEMP/musclemax.keystore" >> "$GITHUB_ENV"
             echo "Fixed signing key found."
           else
