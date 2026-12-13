@@ -21,8 +21,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Restore the signing key from Secrets
+        env:
+          KS: ${{ secrets.MUSCLEMAX_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/musclemax.keystore"
+            echo "MM_KEYSTORE=$RUNNER_TEMP/musclemax.keystore" >> "$GITHUB_ENV"
+            echo "Fixed signing key found."
+          else
+            echo "::warning::No MUSCLEMAX_KEYSTORE secret: this build uses a temporary key and will not install over earlier builds."
+          fi
+
       - name: Build the APK
         working-directory: GymTrainer
+        env:
+          MM_KEY_PASSWORD: ${{ secrets.MUSCLEMAX_KEY_PASSWORD }}
         run: |
           echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
           chmod +x gradlew
